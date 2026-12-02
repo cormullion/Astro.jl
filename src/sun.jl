@@ -58,9 +58,10 @@ function longitude_radius_low(jd)
     L0 = polynomial(_kL0, T) # geometric mean longitude of sun for mean equinox
     M = polynomial(_kM, T) # mean anomaly of sun
     e1 = polynomial([0.016708634, -0.000042037, -0.0000001267], T) # eccentricity of Earth's orbit
-    C = (polynomial(_kC, T) * sin(M))
-        + ((_ck3 - _ck4 * T) * sin(2 * M))
-        + (_ck5 * sin(3 * M)) # equation of the center
+    C = polynomial(_kC, T) * sin(M) +
+        (_ck3 + _ck4 * T) * sin(2M) +
+        _ck5 * sin(3M)
+    
     L = mod2pi(L0 + C) # true longitude
     v = M + C # true anomaly
     R = 1.000001018 * (1 - e1 * e1) / (1 + e1 * cos(v)) # radius vector

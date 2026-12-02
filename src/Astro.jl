@@ -2,7 +2,7 @@ module Astro
 
 using Dates
 
-global dname = dirname(pathof(Astro))
+const DATA_DIR = joinpath(@__DIR__, "data")
 # used in vsop87d.jl to load data
 
 include("constants.jl")
@@ -26,5 +26,5 @@ include("vsop87d.jl")
 # set location to London
 set_latitude(deg2rad(52))
 set_longitude(deg2rad(0))
-set_obliquity(23.5)
+currentobliquity = (23.5)
 end

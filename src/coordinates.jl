@@ -91,9 +91,11 @@ function equ_to_ecl(ra, declin, obliquity)
     sine = sin(obliquity)
     sina = sin(ra)
     long = mod2pi(atan(sina * cose + tan(declin) * sine, cos(ra)))
-    lat = mod2pi(asin(sin(declin) * cose - cos(declin) * sine * sina))
+    # lat = mod2pi(asin(sin(declin) * cose - cos(declin) * sine * sina))
+    lat  = asin(sin(declin) * cose - cos(declin) * sine * sina)   # no mod2pi
     return (long, lat)
 end
+
 
 """
     geocentric_to_topocentric(phi, H, L, ra, decl, d, jd)
@@ -103,10 +105,11 @@ Convert geocentric to topocentric coordinates.
 [Meeus-1998: equations 40.2, 40.3]
 
 Parameters:
-    phi: geocentric radius in radians
+
+    phi is the observer's geographic latitude (rad), 
+    L is the longitude (rad, west positive)
+    ra is in radians
     H : observer's altitude (above sea level) in meters
-    L ; observer longitude (in radians)
-    ra : body right ascension
     decl : body declination in radians
     d : body distance (in AU)
     jd : Julian date
@@ -117,7 +120,7 @@ Returns:
 """
 function geocentric_to_topocentric(phi, H, L, ra, decl, d, jd)
      sinparallax = sin(deg2rad(8.794/3600))/d
-     ha    = mod2pi(apparent_sidereal_time_greenwich(jd) - L - deg2rad(ra* 15))
+     ha = mod2pi(apparent_sidereal_time_greenwich(jd) - L - ra)   # ra in radians.   
      p1, psinp1, pcosp1 = geographical_to_geocentric_lat(phi, H)
      tmp   = cos(decl) - pcosp1 * sinparallax * cos(ha)
      da    = atan(-pcosp1 * sinparallax * sin(ha), tmp)

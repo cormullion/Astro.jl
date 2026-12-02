@@ -130,12 +130,8 @@ Returns:
     b - a, in radians
 """
 function diff_angle(a, b)
-    if b < a
-      result = (b + (2 * pi)) - a
-    else
-      result = b - a
-    end
-    return mod2pi(result)
+    d = mod2pi(b - a)
+    return d > pi ? d - 2pi : d      # result in (-π, π]
 end
 
 """

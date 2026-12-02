@@ -16,13 +16,13 @@ export
 
 # This global dict will contain any vsop planet data loaded from file...
 
-global planet_data = Dict{AbstractString,Any}()
+global planet_data = Dict{AbstractString, Any}()
 
 function load_planet_data(planet)
     # if data for planet hasn't been loaded before, load some from file
-    global planet_data, dname
-
-    datapath = join([dname, "/data/"])
+    global planet_data
+    
+    datapath = DATA_DIR 
 
     if !haskey(planet_data, planet)
         planet_data[planet] = include("$(datapath)/$(lowercase(planet))_vsop_data.jl")
@@ -140,59 +140,31 @@ end
 
 """
 function geocentric_planet(jd, planet, deltaPsi, epsilon, delta)
-    t = jd
-    l0 = -100.0 # impossible value
-    # We need to iterate to correct for light-time and aberration.
-    # At most three passes through the loop always nails it.
-    # Note that we move both the Earth and the other planet during
-    # the iteration.
-    trial = 1
-    for bailout = 1:30
-    	# heliocentric geometric ecliptic coordinates of the Earth
+    tau = 0.0                       # light-time in days
+    l = b = 0.0
+    converged = false
+    for _ in 1:30
+        t = jd - tau
         (L0, B0, R0) = vsop87d_dimension(t, "Earth")
+        (L,  B,  R)  = vsop87d_dimension(t, planet)
 
-        # heliocentric geometric ecliptic coordinates of the planet
-        (L, B, R) = vsop87d_dimension(t, planet)
+        x = R * cos(B) * cos(L) - R0 * cos(B0) * cos(L0)
+        y = R * cos(B) * sin(L) - R0 * cos(B0) * sin(L0)
+        z = R * sin(B)          - R0 * sin(B0)
 
-        # rectangular offset
-        cosB0 = cos(B0)
-        cosB = cos(B)
-        x = R * cosB * cos(L) - R0 * cosB0 * cos(L0)
-        y = R * cosB * sin(L) - R0 * cosB0 * sin(L0)
-        z = R * sin(B)        - R0 * sin(B0)
-
-        # geocentric geometric ecliptic coordinates of the planet
-        x2 = x*x
-        y2 = y*y
         l = atan(y, x)
-        b = atan(z, sqrt(x2 + y2))
+        b = atan(z, hypot(x, y))
+        tau_new = 0.0057755183 * sqrt(x*x + y*y + z*z)
 
-        # distance to planet in AU
-        dist = sqrt(x2 + y2 + z*z)
-
-        # light time in days
-        tau = 0.0057755183 * dist
-
-        if abs(diff_angle(l, l0)) < 2pi * delta
+        if abs(tau_new - tau) < delta
+            converged = true
             break
         end
-
-        # adjust for light travel time and try again
-        l0 = l
-        t = jd - tau
+        tau = tau_new
     end
-    if trial > 19
-        error("Failed - too many tries")
-    end
+    converged || error("geocentric_planet: light-time iteration did not converge")
 
-    # transform to FK5 ecliptic and equinox
     (l, b) = vsop_to_fk5(jd, l, b)
-
-    # nutation in longitude
-    l = l + deltaPsi
-
-    # equatorial coordinates
-    (ra, declin) = ecl_to_equ(l, b, epsilon)
-
-    return (ra, declin)
+    l += deltaPsi
+    return ecl_to_equ(l, b, epsilon)
 end

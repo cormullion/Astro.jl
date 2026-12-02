@@ -19,7 +19,8 @@ Parameters:
     rise/set: boolean flag to calculate Rise (true) or Set (false)
 
 Returns:
-    tuple of Julian Day rise/transit/set times
+    reither a (rise, transit, set) tuple or one of those symbols :circumpolar
+    :never_rises    
 
 This is the low accuracy part of Meeus' method from chapter 15.
 
@@ -34,14 +35,9 @@ function object_rts_low(jd, ra, decl, h0)
     # TODO object_rts_low: return some indicator when the
     # object is circumpolar or always below the horizon.
 
-    if cosH0 < -1.0 # circumpolar
-        println("circumpolar")
-        return (false, false, false)
-    end
-    if cosH0 > 1.0  # never rises
-        println("never rises")
-        return (false, false, false)
-    end
+
+    cosH0 < -1.0 && return :circumpolar
+    cosH0 >  1.0 && return :never_rises
 
     H0 = acos(cosH0)
     # transit

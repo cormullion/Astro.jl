@@ -74,7 +74,7 @@ print("40.a topocentric right ascension and declination")
 # calculate the topocentric RA and Dec of Mars on 2003 Aug 28 at 3h17m00 UT at Palomar,
 # longitude 7h47m27s, altitude 1706
 # Mars' equatorial coordinates: RA 339.530208, decl -15.771083
-"""
+#=
       phi: geocentric radius in radians
         H : observer's altitude (above sea level) in meters
         L ; observer longitude (in radians) (hangle_to_dec_deg(7,47,27))
@@ -83,7 +83,7 @@ print("40.a topocentric right ascension and declination")
         d : body distance (in AU)
         jd : observer's hour angle in radian
 
-"""
+=#
 ra, decl = geocentric_to_topocentric(deg2rad(33.356111), 1706, deg2rad(116.8625), deg2rad(339.530208), deg2rad(-15.771083), 0.37276, cal_to_jd(2003, 8, 28.136806))
 # topocentric right ascension
 @test isapprox(rad2deg(ra), 339.5, atol=.1)

@@ -183,7 +183,6 @@ function obliquity(jd)
     return polynomial(_el0, T)
 end
 
-
 currentobliquity = obliquity(Dates.datetime2julian(now()))
 
 # Constant terms

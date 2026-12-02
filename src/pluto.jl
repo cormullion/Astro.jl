@@ -93,6 +93,8 @@ Return x, y, z
 """
 function geocentric_pluto(jd)
     (l, b, r) = heliocentric_pluto(jd)
+    l = deg2rad(l)
+    b = deg2rad(b)
     x = r * cos(l) * cos(b)
     # cos e = 0.917482062
     # sin e = 0.397777156

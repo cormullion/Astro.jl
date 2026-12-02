@@ -49,7 +49,7 @@ apparent_sidereal_time_greenwich(Dates.datetime2julian(now())) |> radianstime_to
 #-> (7, 55, 41.038224676074606) or 7:55:41
 ```
 
-Calculate the apparent position of Venus on 1992 December 20. Apparent RA should be 316.172791 = 21h.078194 = 21h04m41.50. Apparent Declination should be -18.88801 = -18d53m16.8s.
+Calculate the apparent position of Venus on 1992 December 20. Apparent RA should be 316.1727 = 21h.078194 = 21h04m41.50. Apparent Declination should be -18.88801 = -18d53m16.8s.
 
 ```
 using Astro, Dates

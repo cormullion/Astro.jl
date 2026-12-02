@@ -242,7 +242,7 @@ deltat_table = Array[
     [cal_to_jd(2006, 1, 1), 32.184 + 32.6612],
     [cal_to_jd(2008, 1, 1), 32.184 + 33.2733],
     [cal_to_jd(2010, 1, 1), 32.184 + 33.897],
-    [cal_to_jd(2012, 1, 1), 32.184 + 34.511]
+    [cal_to_jd(2012, 1, 1), 32.184 + 34.511],
 ]
 
 deltat_table_start = 1620
@@ -268,27 +268,34 @@ Returns:
 """
 function deltaT_seconds(jd)
     yr, mo, day = jd_to_cal(jd)
-    jd1, jd0, secs1, secs0 = (0,0,0,0)
+    jd1, jd0, secs1, secs0 = (0, 0, 0, 0)
     #
     # 1620 - 20xx - do linear interpolation
     #
-    if yr == deltat_table_end
-    	return deltat_table_end[deltat_table][1]
+    if deltat_table[1][1] <= jd < deltat_table[end][1]
+        i = findlast(row -> row[1] <= jd, deltat_table)
+        jd0, s0 = deltat_table[i]
+        jd1, s1 = deltat_table[i + 1]
+        return s0 + (jd - jd0) * (s1 - s0) / (jd1 - jd0)
     end
 
     if deltat_table_start <= yr && yr < deltat_table_end
-
-    # linear search to find entries that bracket our target date. We could
-    # improve this with a binary search or some sort of index.
-    # TODO deltaT_seconds() improve crappy code
-    for (i, j) in enumerate(deltat_table[1:end-1])
-      if jd >= deltat_table[i][1] && jd < deltat_table[i+1][1]
-        jd1, secs1 = deltat_table[i+1][1:2]
-        jd0, secs0 = deltat_table[i][1:2]
-      end
+        # linear search to find entries that bracket our target date. We could
+        # improve this with a binary search or some sort of index.
+        # TODO deltaT_seconds() improve crappy code
+        for (i, j) in enumerate(deltat_table[1:(end - 1)])
+            if jd >= deltat_table[i][1] && jd < deltat_table[i + 1][1]
+                jd1, secs1 = deltat_table[i + 1][1:2]
+                jd0, secs0 = deltat_table[i][1:2]
+            end
+        end
+        #  simple linear interpolation between two values
+        return ((jd - jd0) * (secs1 - secs0) / (jd1 - jd0)) + secs0
     end
-    #  simple linear interpolation between two values
-    return ((jd - jd0) * (secs1 - secs0) / (jd1 - jd0)) + secs0
+
+    if 2005 <= yr <= 2050            # Espenak & Meeus polynomial
+        t = yr - 2000
+        return 62.92 + 0.32217 * t + 0.005589 * t^2
     end
 
     t = (yr - 2000) / 100.0
@@ -297,7 +304,7 @@ function deltaT_seconds(jd)
     # before 948 [Meeus-1998: equation 10.1]
     #
     if yr < 948
-      return polynomial([2177, 497, 44.1], t)
+        return polynomial([2177, 497, 44.1], t)
     end
 
     #
@@ -309,7 +316,7 @@ function deltaT_seconds(jd)
     # correction for 2012-2100 [Meeus-1998: pg 78]
     #
     if deltat_table_end <= yr && yr < 2100
-      result = result + 0.37 * (yr - 2100)
+        result = result + 0.37 * (yr - 2100)
     end
     return result
 end
@@ -342,7 +349,6 @@ Returns:
     barycentric dynamic time
 """
 function tdt_to_bdt(tt, jd)
-    g = 357.33 + 0.9856003*(jd-2451545)
-    tdb = tt + 0.001658*sin(g) + 0.000014*sin(2*g)
-    return tdb
+    g = deg2rad(357.53 + 0.98560028 * (jd - 2451545.0))
+    return tt + (0.001658 * sin(g) + 0.000014 * sin(2g)) / seconds_per_day
 end

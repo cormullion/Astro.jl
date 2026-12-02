@@ -15,6 +15,10 @@ Returns:
     distance in km
 """
 function geodesic_distance(L1, B1, L2, B2)
+
+    if isapprox(L1, L2) && isapprox(B1, B2)
+        return 0
+    end 
     global earth_equ_radius, earth_flattening
     F = (B1+B2)/2
     G = (B1-B2)/2
