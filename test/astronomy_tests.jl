@@ -49,8 +49,6 @@ arcsec(x) = rad2deg(x) * 3600
     @testset "Sun, low precision (Meeus example 25.a, 1992 October 13 0h TD)" begin
         jd = 2448908.5
         L, R = longitude_radius_low(jd)
-        # Tight tolerance on purpose. The dropped `sin 2M` term from the
-        # line-continuation bug shifts L by about 0.006°, which 1e-2 hid.
         @test rad2deg(L) ≈ 199.90988 atol=1e-4
         @test R ≈ 0.99766 atol=2e-5
         @test rad2deg(apparent_longitude_low(jd, L)) ≈ 199.90895 atol=1e-4
@@ -67,8 +65,7 @@ arcsec(x) = rad2deg(x) * 3600
         # Famous extremes (approximate)
         @test equation_time(cal_to_jd(2021, 11, 3)) ≈  16.4 atol=0.5
         @test equation_time(cal_to_jd(2021, 2, 11)) ≈ -14.2 atol=0.5
-        # Physical bound is about ±16.5 min. The old wrap handling only covered
-        # one sign, so days around the March equinox could return ≈ ±1440.
+        # Physical bound is about ±16.5 min
         @test all(abs(equation_time(jd)) < 17 for jd in cal_to_jd(2021, 1, 1):1.0:cal_to_jd(2021, 12, 31))
     end
 
@@ -86,8 +83,7 @@ arcsec(x) = rad2deg(x) * 3600
         jd = 2448976.5
         eps = Astro.true_obliquity(jd)          # the TRUE obliquity, not the mean one
         ra, dec = geocentric_planet(jd, "Venus", Astro.nut_in_lon(jd), eps, days_per_second)
-        # Regression bound: loose enough for the
-        # known sub-arcminute offset.
+        # Regression bound
         @test rad2deg(ra)  ≈ 316.1727  atol=0.01
         @test rad2deg(dec) ≈ -18.88801 atol=0.01
         @test abs(rad2deg(ra) - 316.1727) < 5e-2
@@ -131,8 +127,6 @@ arcsec(x) = rad2deg(x) * 3600
         @test heliocentric_pluto(cal_to_jd(1989, 9, 5))[3] < 29.8   # perihelion
 
         # geocentric_pluto returns equatorial (J2000) rectangular coordinates.
-        # heliocentric_pluto yields DEGREES, so they must be converted before
-        # taking cos/sin (the old code passed degrees straight to cos()).
         x, y, z = geocentric_pluto(jd)
         lr, br = deg2rad(l), deg2rad(b)
         @test x ≈ r * cos(lr) * cos(br) atol=1e-9

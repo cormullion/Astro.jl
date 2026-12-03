@@ -85,8 +85,7 @@ using Test, Astro
     end
 
     @testset "geocentric_to_topocentric" begin
-        # Right ascension is in RADIANS in, radians out (the old code treated
-        # it as hours inside the hour-angle calculation).
+        # Right ascension is in RADIANS in, radians out
         jd  = 2451545.0
         L   = deg2rad(10.0)
         gst = Astro.apparent_sidereal_time_greenwich(jd)

@@ -7,8 +7,6 @@ angdist(a, b) = abs(rem2pi(a - b, RoundNearest))
 @testset "utils" begin
 
     @testset "diff_angle: b - a wrapped into (-π, π]" begin
-        # NOTE: the old implementation returned 0..2π and the old tests pinned
-        # that (350° instead of -10°). These follow the documented contract.
         @test diff_angle(deg2rad(10), deg2rad(0))   ≈ deg2rad(-10)
         @test diff_angle(deg2rad(0),  deg2rad(10))  ≈ deg2rad(10)
         @test diff_angle(deg2rad(359), deg2rad(1))  ≈ deg2rad(2)
@@ -16,8 +14,6 @@ angdist(a, b) = abs(rem2pi(a - b, RoundNearest))
         @test diff_angle(pi/3, pi/5) ≈ pi/5 - pi/3
         @test diff_angle(1.0, 1.0) == 0.0
 
-        # A tiny negative difference must stay tiny. The old code returned ≈2π,
-        # which broke the convergence test in geocentric_planet.
         @test abs(diff_angle(0.5, 0.5 - 1e-9)) < 1e-8
 
         for a in range(0, 2pi, length=13), b in range(0, 2pi, length=17)
