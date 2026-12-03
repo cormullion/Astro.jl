@@ -10,8 +10,6 @@ using Test, Astro
         @test rad2deg(dec) ≈ dms_to_d(28, 1, 34.26) atol=1e-5
 
         # Round trip over the whole sphere, including negative latitudes.
-        # (The old equ_to_ecl wrapped latitude through mod2pi, so southern
-        # latitudes came back as roughly 2π - |β|.)
         for L in deg2rad.(0:30:330), B in deg2rad.(-80:20:80)
             ra, dec = ecl_to_equ(L, B, eps)
             L2, B2 = equ_to_ecl(ra, dec, eps)
@@ -78,7 +76,6 @@ using Test, Astro
         wash  = (deg2rad(-dms_to_d(77, 3, 56)), deg2rad(dms_to_d(38, 55, 17)))
         @test geodesic_distance(paris..., wash...) ≈ 6181.63 atol=0.1
         # Degenerate input: S = 0 gives omega = 0 and R = 0/0 = NaN today.
-        # Expected to fail until the function guards the coincident-point case.
         @test geodesic_distance(paris..., paris...) ≈ 0.0 atol=1e-6
         # Symmetry
         @test geodesic_distance(paris..., wash...) ≈ geodesic_distance(wash..., paris...)
