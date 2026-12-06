@@ -39,7 +39,7 @@ deltat_table = Array[
     [cal_to_jd(1670, 1, 1), 24.0],
     [cal_to_jd(1672, 1, 1), 22.0],
     [cal_to_jd(1674, 1, 1), 20.0],
-    [cal_to_jd(1676, 1, 1), 28.0],
+    [cal_to_jd(1676, 1, 1), 18.0],
     [cal_to_jd(1678, 1, 1), 16.0],
 
     [cal_to_jd(1680, 1, 1), 14.0],
@@ -242,11 +242,36 @@ deltat_table = Array[
     [cal_to_jd(2006, 1, 1), 32.184 + 32.6612],
     [cal_to_jd(2008, 1, 1), 32.184 + 33.2733],
     [cal_to_jd(2010, 1, 1), 32.184 + 33.897],
-    [cal_to_jd(2012, 1, 1), 32.184 + 34.511],
+    [cal_to_jd(2012, 1, 1), 66.603],
+    [cal_to_jd(2013, 1, 1), 66.907],
+    [cal_to_jd(2014, 1, 1), 67.281],
+    [cal_to_jd(2015, 1, 1), 67.644],
+    [cal_to_jd(2016, 1, 1), 68.103],
+    [cal_to_jd(2017, 1, 1), 68.593],
+    [cal_to_jd(2018, 1, 1), 68.968],
+    [cal_to_jd(2019, 1, 1), 69.22],
+    [cal_to_jd(2020, 1, 1), 69.361],
+    [cal_to_jd(2021, 1, 1), 69.359],
+    [cal_to_jd(2022, 1, 1), 69.295],
+    [cal_to_jd(2023, 1, 1), 69.204],
+    [cal_to_jd(2024, 1, 1), 69.175],
+    [cal_to_jd(2025, 1, 1), 69.138],
+    [cal_to_jd(2026, 1, 1), 69.11],
+    [cal_to_jd(2027, 1, 1), 69.305], # IERS prediction, not an observation
 ]
 
 deltat_table_start = 1620
-deltat_table_end = 2012
+deltat_table_end = 2027
+
+# Espenak & Meeus (NASA) polynomials, to shape the extrapolation
+function _deltaT_extrapolated(y)
+    if y < 2050
+        t = y - 2000
+        return 62.92 + 0.32217t + 0.005589t^2
+    end
+    u = (y - 1820) / 100
+    return -20 + 32u^2 - (y < 2150 ? 0.5628 * (2150 - y) : 0.0)
+end
 
 """
     deltaT_seconds(jd)
@@ -268,57 +293,26 @@ Returns:
 """
 function deltaT_seconds(jd)
     yr, mo, day = jd_to_cal(jd)
-    jd1, jd0, secs1, secs0 = (0, 0, 0, 0)
-    #
-    # 1620 - 20xx - do linear interpolation
-    #
-    if deltat_table[1][1] <= jd < deltat_table[end][1]
-        i = findlast(row -> row[1] <= jd, deltat_table)
-        jd0, s0 = deltat_table[i]
-        jd1, s1 = deltat_table[i + 1]
-        return s0 + (jd - jd0) * (s1 - s0) / (jd1 - jd0)
-    end
-
-    if deltat_table_start <= yr && yr < deltat_table_end
-        # linear search to find entries that bracket our target date. We could
-        # improve this with a binary search or some sort of index.
-        # TODO deltaT_seconds() improve crappy code
-        for (i, j) in enumerate(deltat_table[1:(end - 1)])
-            if jd >= deltat_table[i][1] && jd < deltat_table[i + 1][1]
-                jd1, secs1 = deltat_table[i + 1][1:2]
-                jd0, secs0 = deltat_table[i][1:2]
-            end
-        end
-        #  simple linear interpolation between two values
-        return ((jd - jd0) * (secs1 - secs0) / (jd1 - jd0)) + secs0
-    end
-
-    if 2005 <= yr <= 2050            # Espenak & Meeus polynomial
-        t = yr - 2000
-        return 62.92 + 0.32217 * t + 0.005589 * t^2
+    # 1620 to the end of the table: linear interpolation
+    if deltat_table[1][1] <= jd <= deltat_table[end][1]
+        i = min(findlast(row -> row[1] <= jd, deltat_table), length(deltat_table) - 1)
+        jd0, secs0 = deltat_table[i]
+        jd1, secs1 = deltat_table[i + 1]
+        return secs0 + (jd - jd0) * (secs1 - secs0) / (jd1 - jd0)
     end
 
     t = (yr - 2000) / 100.0
-
-    #
-    # before 948 [Meeus-1998: equation 10.1]
-    #
-    if yr < 948
-        return polynomial([2177, 497, 44.1], t)
+    yr < 948 && return polynomial([2177, 497, 44.1], t)
+    # Meeus 10.1
+    if jd < deltat_table[1][1]
+        # Meeus 10.2
+        return polynomial([102, 102, 25.3], t)
     end
 
-    #
-    # 948 - 1620 and after 2012 [Meeus-1998: equation 10.2)
-    #
-    result = polynomial([102, 102, 25.3], t)
-
-    #
-    # correction for 2012-2100 [Meeus-1998: pg 78]
-    #
-    if deltat_table_end <= yr && yr < 2100
-        result = result + 0.37 * (yr - 2100)
-    end
-    return result
+    # follow the NASA polynomial's growth, shifted so the
+    # curve joins the last tabulated value with no jump.
+    y = yr + (jd - cal_to_jd(yr, 1, 1)) / (is_leap_year(yr) ? 366 : 365)
+    return deltat_table[end][2] + _deltaT_extrapolated(y) - _deltaT_extrapolated(deltat_table_end)
 end
 
 """

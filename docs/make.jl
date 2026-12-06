@@ -1,0 +1,41 @@
+using Documenter
+using DocumenterTools: Themes
+using DocumenterLandingPage
+using DocumenterCodeBlocks
+using Astro
+
+# Setup for doctests in docstrings
+DocMeta.setdocmeta!(Astro, :DocTestSetup, :(using Astro))
+
+println("Starting makedocs")
+
+makedocs(
+    modules  = [Astro],
+    sitename = "Astro",
+    plugins = [
+        LandingPage(),
+        CodeBlocks()
+        ],
+    warnonly = true,
+    format   = Documenter.HTML(
+        size_threshold = nothing,
+        prettyurls = get(ENV, "CI", nothing) == "true",
+        assets = ["assets/astro-docs.css"],
+        collapselevel = 1,
+    ),
+    pages = [
+        "Introduction" => "index.md",
+    ],
+)
+
+println("Finished makedocs")
+
+repo = "github.com/cormullion/Astro.git"
+withenv("GITHUB_REPOSITORY" => repo) do
+    deploydocs(
+        repo = repo,
+        target = "build",
+        push_preview = true,
+        forcepush = true,
+    )
+end

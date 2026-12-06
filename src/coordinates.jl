@@ -2,7 +2,6 @@ export
     ecl_to_equ,
     equ_to_ecl,
     equ_to_horiz,
-    equ_to_horiz1,
     geocentric_to_topocentric
 
 """

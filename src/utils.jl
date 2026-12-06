@@ -4,7 +4,6 @@ export
     dms_to_d,
     fday_to_hms,
     radianstime_to_fday,
-    hangle_to_dec_deg_alt,
     hangle_to_dec_deg,
     hms_to_fday,
     interpolate_angle3,

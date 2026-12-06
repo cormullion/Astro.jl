@@ -1,5 +1,10 @@
 # Astro.jl - astronomy formulas
 
+| **Documentation**                                  | **Build Status**                          | **Tests and Coverage**          |
+|:--------------------------------------------------:|:-----------------------------------------:|:-------------------------------:|
+| [![][docs-stable-img]][docs-stable-url]            | [![Build Status][ci-img]][ci-url]         | [![][codecov-img]][codecov-url] |
+| [![][docs-development-img]][docs-development-url]  | [![PkgEval][pkgeval-img]][pkgeval-url]    | [![Aqua QA](https://juliatesting.github.io/Aqua.jl/dev/assets/badge.svg)](https://github.com/JuliaTesting/Aqua.jl) |
+
 This module implements some of Jan Meeus' astronomical formulas in Julia.
 
 It was written while I was learning Julia, for versions 0.2 and 0.3, and the code looks to have aged poorly. I've kept it for nostalgic reasons... :) 
@@ -128,6 +133,37 @@ elevation        42.797811523732605
 zenith           47.202188476267395
 ```
 
+Find all full moons in 2027:
+
+```julia
+using Astro
+
+t0 = cal_to_jd(2027, 1, 1)
+for i in 1:12
+    jde = moon_nearest_phase(t0 + 29.53i, 2)       # 2 = full moon; returns dynamical time
+    jd  = jde - deltaT_seconds(jde) / 86400        # TT -> UT
+    println(jd_to_date(jd))
+end
+```
+
+results are a few seconds off from the 
+
+
 ## Reference
 
 Jean Meeus, _Astronomical Algorithms_, second edition, 1998, Willmann-Bell, Inc.
+
+[docs-development-img]: https://img.shields.io/badge/docs-development-blue.svg
+[docs-development-url]: http://cormullion.github.io/Astro.jl/dev/
+
+[docs-stable-img]: https://img.shields.io/badge/docs-stable-blue.svg
+[docs-stable-url]: http://cormullion.github.io/Astro.jl/dev/
+
+[codecov-img]: https://codecov.io/gh/cormullion/Astro.jl/branch/master/graph/badge.svg
+[codecov-url]: https://codecov.io/gh/cormullion/Astro.jl
+
+[ci-img]: https://github.com/cormullion/Astro.jl/workflows/CI/badge.svg
+[ci-url]: https://github.com/cormullion/Astro.jl/actions?query=workflow%3ACI
+
+[pkgeval-img]: https://juliaci.github.io/NanosoldierReports/pkgeval_badges/T/Astro.svg
+[pkgeval-url]: https://juliaci.github.io/NanosoldierReports/pkgeval_badges/T/Astro.html
