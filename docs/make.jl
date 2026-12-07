@@ -30,7 +30,7 @@ makedocs(
 
 println("Finished makedocs")
 
-repo = "github.com/cormullion/Astro.git"
+repo = "github.com/cormullion/Astro.jl.git"
 withenv("GITHUB_REPOSITORY" => repo) do
     deploydocs(
         repo = repo,
