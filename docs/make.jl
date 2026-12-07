@@ -35,6 +35,7 @@ withenv("GITHUB_REPOSITORY" => repo) do
     deploydocs(
         repo = repo,
         target = "build",
+        devbranch = "master", 
         push_preview = true,
         forcepush = true,
     )
