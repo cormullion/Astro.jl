@@ -6,7 +6,7 @@ layout: home
 hero:
   name: Astro.jl
   text: old-school astronomy
-  tagline: Meeus routines
+  tagline: astronomy algorithms with average accuracy
   actions:
     - theme: brand
       text: text
