@@ -5,9 +5,9 @@
 | [![][docs-stable-img]][docs-stable-url]            | [![Build Status][ci-img]][ci-url]         | [![][codecov-img]][codecov-url] |
 | [![][docs-development-img]][docs-development-url]  | [![PkgEval][pkgeval-img]][pkgeval-url]    | [![Aqua QA](https://juliatesting.github.io/Aqua.jl/dev/assets/badge.svg)](https://github.com/JuliaTesting/Aqua.jl) |
 
-This module implements some of Jan Meeus' astronomical formulas in Julia.
+This module provies some low-accuracy astronomical algorithms, for finding out moon phases, etc, It implements some of Jan Meeus' astronomical formulas.
 
-It was written while I was learning Julia, for versions 0.2 and 0.3, and the code looks to have aged poorly. I've kept it for nostalgic reasons... :) 
+The code is very old, from 2014 or so. It was written while I was learning Julia, for versions 0.2 and 0.3, and the code looks to have aged poorly. I've kept it for nostalgic reasons... :) 
 
 A much better and more comprehensive library of astronomical routines can be found at [JuliaAstro/AstroLib](https://github.com/JuliaAstro/AstroLib.jl).
 
