@@ -60,13 +60,13 @@ end
 Find the local hour angle corresponding to `ra` and `gst`.
 
 H, the local hour angle measured westwards from the South, can be calculated from
-`H = θ - α`, or `H = θ0 - L - α`, where:
++`H = θ - α`, or `H = θ0 + L - α`, where:
 
 - θ is the local sidereal time
 - θ0 the sidereal time at Greenwich
-- L the observer's longitude (positive west from Greenwich)
+- L the observer's longitude (positive east from Greenwich)
 - α is the right ascension in radians
 """
 function local_hour_angle(ra, gst)
-    return gst - longitude - ra
+    return gst + longitude - ra
 end

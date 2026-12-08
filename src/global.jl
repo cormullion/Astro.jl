@@ -35,11 +35,12 @@ global daylight_timezone_name = "CEST"
 
 global daylight_timezone_offset = -2
 
-# Observer's longitude in radians, measured positive west of Greenwich,
-# negative to the east. Should be between -pi...pi.
+# Observer's longitude in radians, measured positive east of Greenwich,
+# negative to the west. Should be between -pi...pi.
 # To set longitude, use set_longitude(deg2rad(longdegrees))
+# The default is Nice at 7.27°E (convention: east/positive)
 
-global longitude = deg2rad(-7.27)
+global longitude = deg2rad(7.27)
 
 # Observer's latitude in radians, measured positive north of the equator,
 # negative to the south. Should be between -pi/2...pi/2.

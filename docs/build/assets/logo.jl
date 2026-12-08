@@ -1,7 +1,16 @@
 using Luxor, Colors
 
+function starpoly(p, n)
+    for i in range(0, 1, n)
+        pt = last(polyportion(p, i))
+        sethue(Oklch(0.99, 0.1, rand(1:360)))
+        star(pt + Point(rand(-15:15, 2)...), rand(3:9), rand(5:7), 0.3, rand() * 2π, :fill)
+    end
+end 
 
-Drawing(600, 600, "/Users/pete/.julia/dev/Astro/docs/src/assets/logo.svg")
+sphere = readsvg(dirname(dirname(pathof(Astro))) * "/docs/src/assets/spherical.svg")
+
+Drawing(600, 600, dirname(dirname(pathof(Astro))) * "/docs/src/assets/logo.svg")
 origin()
 
 squircle(O, 296, 296, rt = 0.25, action = :path)
@@ -59,7 +68,22 @@ end
     text("o", O, halign=:center, valign=:middle)
 end
 
+@layer begin
+    translate(300, 200)
+    scale(0.3)
+    placeimage(sphere, O, centered=true)
+end
 
+
+# stardust
+@layer begin
+    #translate(150, 0)
+    rotate(π/2)
+    p = spiral(300, -0.1, action=:none, period=20π, log=true, vertices=true)
+    starpoly(p, 100)
+end
+
+# grid
 @layer begin
     sethue("red")
     setopacity(0.15)

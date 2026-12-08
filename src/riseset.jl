@@ -41,7 +41,7 @@ function object_rts_low(jd, ra, decl, h0)
 
     H0 = acos(cosH0)
     # transit
-    m0 = (ra + longitude - THETA0) / 2pi
+    m0 = (ra - longitude - THETA0) / 2pi
     # must be between 0 and 1
     # rise
     m0 = mod(m0, 1)

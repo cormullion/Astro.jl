@@ -170,7 +170,7 @@ arcsec(x) = rad2deg(x) * 3600
         saved_lat, saved_long = Astro.latitude, Astro.longitude
         try
             # Venus at Boston, 1988 March 20: rise 0.51766, transit 0.81980, set 0.12113 (UT days)
-            set_longitude(deg2rad(71.0833))     # positive west
+            set_longitude(deg2rad(-71.0833))    # positive east
             set_latitude(deg2rad(42.3333))
             ut = cal_to_jd(1988, 3, 20)
             res = object_rts_low(ut, deg2rad(41.73129), deg2rad(18.44092), deg2rad(-0.5667))

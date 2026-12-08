@@ -207,16 +207,16 @@ end
 
 Return geocentric ecliptic longitude, latitude and radius.
 
-        When we need all three dimensions it is more efficient to combine the
-        calculations in one routine.
+When we need all three dimensions it is more efficient to combine the
+calculations in one routine.
 
-        Parameters:
-            jd : Julian Day in dynamical time
+Parameters:
+    jd : Julian Day in dynamical time
 
-        Returns:
-            geocentric longitude in radians
-            geocentric latitude in radians
-            radius in km, Earth's center to Moon's center
+Returns:
+    geocentric longitude in radians
+    geocentric latitude in radians
+    radius in km, Earth's center to Moon's center
 
 """
 function moon_dimension3(jd)
@@ -661,6 +661,7 @@ end
 """
     moon_true_ascending_node_longitude(jd)
 
+Find the moon's true ascending node longitude.
 """
 function moon_true_ascending_node_longitude(jd)
     m = moon_mean_ascending_node_longitude(jd)
@@ -678,6 +679,7 @@ end
 """
     moon_mean_perigee_longitude(jd)
 
+Find the moon's mean perigee longitude.
 """
 function moon_mean_perigee_longitude(jd)
     _P = [83.3532465, 4096.0137287, -0.01032, -1/80053, -1/189999000]
@@ -912,6 +914,7 @@ end
 """
     moon_horizontal_parallax(jd)
 
+Calculate moon's horizontal parallax.
 """
 function moon_horizontal_parallax(jd)
     global earth_equ_radius
@@ -1056,7 +1059,7 @@ function moon_altitude(jd)
     (l, b, r)   = moon_dimension3(jd) # geocentric longitude in radians, geocentric latitude in radians, radius in km
     o           = true_obliquity(jd)
     (ra, de)    = ecl_to_equ(l, b, o)
-    H           = apparent_sidereal_time_greenwich(jd) - longitude - ra
+    H           = apparent_sidereal_time_greenwich(jd) + longitude - ra
     (A, h)      = equ_to_horiz(H, de) # azi/alt
     # h = h + 0.7275 * moon_horizontal_parallax(jd) - deg2rad(34/60) -- Semi-diameter of the moon
     # TODO moon_altitude() - add effect of atmospheric refraction

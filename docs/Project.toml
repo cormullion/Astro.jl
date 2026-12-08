@@ -4,6 +4,7 @@ Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 DocumenterCodeBlocks = "b6400b83-267f-4b55-9fd8-bffc853bdfd8"
 DocumenterLandingPage = "1c52b33b-3e2f-4e99-b3b5-a6ad63f0d6d2"
 DocumenterTools = "35a29f4d-8980-5a13-9543-d66fff28ecb8"
+Thebes = "8b424ff8-82f5-59a4-86a6-de3761897198"
 
 [sources]
 DocumenterLandingPage = {rev = "main", url = "https://github.com/csvance/DocumenterLandingPage.jl"}

@@ -21,8 +21,8 @@ global planet_data = Dict{AbstractString, Any}()
 function load_planet_data(planet)
     # if data for planet hasn't been loaded before, load some from file
     global planet_data
-    
-    datapath = DATA_DIR 
+
+    datapath = DATA_DIR
 
     if !haskey(planet_data, planet)
         planet_data[planet] = include("$(datapath)/$(lowercase(planet))_vsop_data.jl")
@@ -31,18 +31,19 @@ function load_planet_data(planet)
 end
 
 """
-    Return one of heliocentric ecliptic longitude, latitude and radius.
-        [Meeus-1998: pg 218]
+    planet_dimension(jd, planet_data_dim)
 
-        Parameters:
-            jd : Julian Day in dynamical time
-            planet_data_dim: a slice of the data for L, B, or R
+Return one of heliocentric ecliptic longitude, latitude and radius.
+[Meeus-1998: pg 218]
 
-        Returns:
-            longitude in radians, or
-            latitude in radians, or
-            radius in au
+Parameters:
+- jd: Julian Day in dynamical time
+- planet_data_dim: a slice of the data for L, B, or R
 
+Returns:
+- longitude in radians, or
+- latitude in radians, or
+- radius in au
 """
 function planet_dimension(jd, planet_data_dim)
     X = 0.0
@@ -52,11 +53,11 @@ function planet_dimension(jd, planet_data_dim)
     for series in c
         seriesSum = 0
         for s in series
-           (A, B, C) = s
-           seriesSum = seriesSum + (A * cos(B + C * tau))
+            (A, B, C) = s
+            seriesSum = seriesSum + (A * cos(B + C * tau))
         end
         X = X + seriesSum * tauN
-        tauN = tauN*tau # last one is wasted
+        tauN = tauN * tau # last one is wasted
     end
 
     return X
@@ -90,25 +91,28 @@ end
 _k0 = deg2rad(-1.397)
 _k1 = deg2rad(-0.00031)
 _k2 = deg2rad(dms_to_d(0, 0, -0.09033))
-_k3 = deg2rad(dms_to_d(0, 0,  0.03916))
+_k3 = deg2rad(dms_to_d(0, 0, 0.03916))
 
 """
-    Convert VSOP to FK5 coordinates.
+    vsop_to_fk5(jd, L, B)
 
-    This is required only when using the full precision of the
-    VSOP model.
+Convert VSOP to FK5 coordinates.
 
-    [Meeus-1998: pg 219]
+This is required only when using the full precision of the
+VSOP model.
 
-    Parameters:
-        jd : Julian Day in dynamical time
-        L : longitude in radians
-        B : latitude in radians
+[Meeus-1998: pg 219]
 
-    Returns:
-        corrected longitude in radians
-        corrected latitude in radians
+Parameters:
 
+- jd : Julian Day in dynamical time
+- L : longitude in radians
+- B : latitude in radians
+
+Returns:
+
+- corrected longitude in radians
+- corrected latitude in radians
 """
 function vsop_to_fk5(jd, L, B)
     T = jd_to_jcent(jd)
@@ -121,40 +125,41 @@ function vsop_to_fk5(jd, L, B)
 end
 
 """
-    Calculate the equatorial coordinates of a planet
+    geocentric_planet(jd, planet, deltaPsi, epsilon, delta)
 
-    The results will be geocentric, corrected for light-time and
-    aberration.
+Calculate the equatorial coordinates of a planet
 
-    Parameters:
-        jd : Julian Day in dynamical time
-        planet : must be one of ("Mercury", "Venus", "Earth", "Mars",
-            "Jupiter", "Saturn", "Uranus", "Neptune")
-        deltaPsi : nutation in longitude, in radians
-        epsilon : True obliquity (corrected for nutation), in radians
-        delta : desired accuracy, in days
+The results will be geocentric, corrected for light-time and
+aberration.
 
-    Returns:
-        right accension, in radians
-        declination, in radians
+Parameters:
 
+-  jd : Julian Day in dynamical time
+-    planet : must be one of ("Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune")
+-    deltaPsi : nutation in longitude, in radians
+-    epsilon : True obliquity (corrected for nutation), in radians
+-    delta : desired accuracy, in days
+
+Returns:
+-    right accension, in radians
+-    declination, in radians
 """
 function geocentric_planet(jd, planet, deltaPsi, epsilon, delta)
-    tau = 0.0                       # light-time in days
+    tau = 0.0 # light-time in days
     l = b = 0.0
     converged = false
     for _ in 1:30
         t = jd - tau
         (L0, B0, R0) = vsop87d_dimension(t, "Earth")
-        (L,  B,  R)  = vsop87d_dimension(t, planet)
+        (L, B, R) = vsop87d_dimension(t, planet)
 
         x = R * cos(B) * cos(L) - R0 * cos(B0) * cos(L0)
         y = R * cos(B) * sin(L) - R0 * cos(B0) * sin(L0)
-        z = R * sin(B)          - R0 * sin(B0)
+        z = R * sin(B) - R0 * sin(B0)
 
         l = atan(y, x)
         b = atan(z, hypot(x, y))
-        tau_new = 0.0057755183 * sqrt(x*x + y*y + z*z)
+        tau_new = 0.0057755183 * sqrt(x * x + y * y + z * z)
 
         if abs(tau_new - tau) < delta
             converged = true

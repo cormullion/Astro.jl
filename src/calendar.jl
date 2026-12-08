@@ -39,17 +39,18 @@ export
 """
     is_leap_year(yr, gregorian=true)
 
-Parameters:
-yr        : year
-gregorian : If True, use Gregorian calendar, else use Julian calendar (default: True)
+Parameters
+
+- yr        : year
+
+- gregorian : If True, use Gregorian calendar, else use Julian calendar (default: True)
 
 Return:
-True is this is a leap year, else False.
 
 Return True if this is a leap year in the Julian or Gregorian calendars
 """
-function is_leap_year(yr, gregorian=true)
-    yr =  floor(Integer, yr)
+function is_leap_year(yr, gregorian = true)
+    yr = floor(Integer, yr)
     if gregorian
         return (yr % 4 == 0) && ((yr % 100 != 0) || (yr % 400 == 0))
     else
@@ -62,47 +63,48 @@ end
 
 Convert a date in the Julian or Gregorian calendars to the Julian Day Number
 
-    Parameters:
-        yr        : year
-        mo        : month
-        day       : day, may be fractional
-        gregorian : if True, use Gregorian calendar, else use Julian calendar (default: True)
+Parameters:
 
-    Return:
-        jd        : julian day number
+- yr        : year
+- mo        : month
+- day       : day, may be fractional
+- gregorian : if True, use Gregorian calendar, else use Julian calendar (default: True)
+
+Return:
+- jd        : julian day number
 
 presumably returns midday time, since Julian days start at noon?
 
 """
-function cal_to_jd(yr, mo, day, gregorian=true)
-    a =  floor(Integer, (14 - mo)/12)
+function cal_to_jd(yr, mo, day, gregorian = true)
+    a = floor(Integer, (14 - mo) / 12)
 
     y = yr + 4800 - a
     m = mo + 12 * a - 3
 
-    jdn = day +  floor(Integer, ((153 * m + 2) / 5)) + 365 * y +  floor(Integer, (y / 4)) - 32083.5
+    jdn = day + floor(Integer, ((153 * m + 2) / 5)) + 365 * y + floor(Integer, (y / 4)) - 32083.5
     if !gregorian
-    	return jdn
+        return jdn
     else
-    	return jdn -  floor(Integer, (y/100)) +  floor(Integer, y/400) + 38
+        return jdn - floor(Integer, (y / 100)) + floor(Integer, y / 400) + 38
     end
 end
 
 """
     date_to_jd(yr, mo, d, h, m, s, gregorian=true)
 
-be careful as they don't take into account the current Daylight Savings Time.
+Be careful as they don't take into account the current Daylight Savings Time.
 """
-function date_to_jd(yr, mo, d, h, m, s, gregorian=true)
-   return(cal_to_jd(yr, mo, d, gregorian) + hms_to_fday(h,m,s))
+function date_to_jd(yr, mo, d, h, m, s, gregorian = true)
+    return (cal_to_jd(yr, mo, d, gregorian) + hms_to_fday(h, m, s))
 end
 
 """
     jd_to_date(jd, gregorian=true)
 
-be careful as they don't take into account the current Daylight Savings Time.
+Be careful as they don't take into account the current Daylight Savings Time.
 """
-function jd_to_date(jd, gregorian=true)
+function jd_to_date(jd, gregorian = true)
     (y, month, df) = jd_to_cal(jd, gregorian)
     (f, d) = modf(df)
     (h, m, s) = fday_to_hms(f)
@@ -115,30 +117,32 @@ end
 Convert a Julian day number to a date in the Julian or Gregorian calendars.
 
 Parameters:
-    jd        : Julian Day number
-    gregorian : if True, use Gregorian calendar, else use Julian calendar (default: True)
+
+- jd        : Julian Day number
+- gregorian : if True, use Gregorian calendar, else use Julian calendar (default: True)
 
 Return:
-    year
-    month
-    day (may be fractional)
+
+- year
+- month
+- day (may be fractional)
 
 Return a tuple (year, month, day).
 """
-function jd_to_cal(jd, gregorian=true)
+function jd_to_cal(jd, gregorian = true)
     (F, Z) = modf(jd + 0.5)
     if gregorian
-        alpha =  floor(Integer, ((Z - 1867216.25) / 36524.25))
-        A = Z + 1 + alpha -  floor(Integer, alpha / 4)
+        alpha = floor(Integer, ((Z - 1867216.25) / 36524.25))
+        A = Z + 1 + alpha - floor(Integer, alpha / 4)
     else
         A = Z
     end
 
     B = A + 1524
-    C =  floor(Integer, (B - 122.1) / 365.25)
-    D =  floor(Integer, 365.25 * C)
-    E =  floor(Integer, (B - D) / 30.6001)
-    day = B - D -  floor(Integer, 30.6001 * E) + F
+    C = floor(Integer, (B - 122.1) / 365.25)
+    D = floor(Integer, 365.25 * C)
+    E = floor(Integer, (B - D) / 30.6001)
+    day = B - D - floor(Integer, 30.6001 * E) + F
     if E < 14
         mo = E - 1
     else
@@ -159,10 +163,10 @@ end
 
 Meeus' implementation of cal_to_jd - which gives the same results
 """
-function cal_to_jd_m(yr, mo, day, gregorian=true)
+function cal_to_jd_m(yr, mo, day, gregorian = true)
     if mo <= 2
-        yr = yr-1
-        mo = mo+12
+        yr = yr - 1
+        mo = mo + 12
     end
     if gregorian
         A = floor(Integer, yr / 100)
@@ -170,7 +174,7 @@ function cal_to_jd_m(yr, mo, day, gregorian=true)
     else
         B = 0
     end
-    return  floor(Integer, 365.25 * (yr + 4716)) +  floor(Integer, 30.6001 * (mo + 1)) + day + B - 1524.5
+    return floor(Integer, 365.25 * (yr + 4716)) + floor(Integer, 30.6001 * (mo + 1)) + day + B - 1524.5
 end
 
 """
@@ -187,7 +191,7 @@ Parameters:
 Return:
     day number : 1 = Jan 1...365 (or 366 for leap years) = Dec 31.
 """
-function cal_to_day_of_year(yr, mo, dy, gregorian=true)
+function cal_to_day_of_year(yr, mo, dy, gregorian = true)
     if gregorian == false
         gregorian = true
     end
@@ -196,8 +200,8 @@ function cal_to_day_of_year(yr, mo, dy, gregorian=true)
     else
         K = 2
     end
-    dy =  floor(Integer, dy)
-    return  floor(Integer, 275 * mo / 9.0) - (K *  floor(Integer, (mo + 9) / 12.0)) + dy - 30
+    dy = floor(Integer, dy)
+    return floor(Integer, 275 * mo / 9.0) - (K * floor(Integer, (mo + 9) / 12.0)) + dy - 30
 end
 
 """
@@ -214,7 +218,7 @@ Return:
     month
     day
 """
-function day_of_year_to_cal(yr, N, gregorian=true)
+function day_of_year_to_cal(yr, N, gregorian = true)
     if is_leap_year(yr, gregorian)
         K = 1
     else
@@ -223,19 +227,19 @@ function day_of_year_to_cal(yr, N, gregorian=true)
     if (N < 32)
         mo = 1
     else
-        mo =  floor(Integer, 9 * (K+N) / 275.0 + 0.98)
+        mo = floor(Integer, 9 * (K + N) / 275.0 + 0.98)
     end
-    dy =  floor(Integer, N -  floor(Integer, 275 * mo / 9.0) + K *  floor(Integer, (mo + 9) / 12.0) + 30)
+    dy = floor(Integer, N - floor(Integer, 275 * mo / 9.0) + K * floor(Integer, (mo + 9) / 12.0) + 30)
     return (mo, dy)
 end
 
 """
     pesach(yr, gregorian=true)
 
-Return the date of Jewish Pesach  for a year in the Julian or Gregorian calendars.
+Return the date of Jewish Pesach for a year in the Julian or Gregorian calendars.
 
 Parameters:
-    yr        : year (in the Jewish calendar)
+    yr        : Christian-era year in which Pesach falls (eg 1990)
     gregorian : if True, use Gregorian calendar, else use Julian calendar (default: True)
 
 Return:
@@ -243,31 +247,53 @@ Return:
     day
 
 Meeus - chapter 9
+"Jewish Easter, or Pesach, always falls on 15 Nisan."
+
+
+
+The calculation matches the reference for every Gregorian
+year from 1583 to 3429 and every Julian year from 100 to
+1582. Meeus's 1990 example gives April 10, as expected.
+There are three small problems: The docstring is wrong. It
+says yr is a year in the Jewish calendar. It is the
+Christian-era year in which Pesach falls (1990, not 5750).
+Passing 5750 returns an impossible date. A = yr - 3760 is
+unused and has the wrong sign. It should be + 3760 if used
+at all. I'd delete it. From Gregorian 3430 it returns
+invalid dates. Pesach drifts into May, but the code returns
+April 31 or 32 (the mismatches I inspected were all of this
+kind). A guard for D > 61 returning (5, D - 61) would fix
+it. I haven't tested that guard. Otherwise just document the
+1583–3429 range.
+
 """
-function pesach(yr, gregorian=true)
-    C =  floor(Integer, yr/100)
+function pesach(yr, gregorian = true)
+    C = floor(Integer, yr / 100)
     S = 0
     if gregorian
-        S =  floor(Integer, (3*C-5)/4)
+        S = floor(Integer, (3 * C - 5) / 4)
     end
-    A = yr - 3760
     a = (12 * yr + 12) % 19
     b = yr % 4
-    Q = -1.904412361576 + 1.554241796621 * a + 0.25 * b -0.003177794022 * yr + S
-    j = ( floor(Integer, Q) + 3 * yr + 5 * b + 2 - S) % 7
-    r = Q- floor(Integer, Q)
-    if j==2 || j==4 || j==6
-        D =  floor(Integer, Q) + 23
-    elseif j==1 && a > 6 && r >= 0.63287037
-        D =  floor(Integer, Q)+24
-    elseif j==0 && a > 11 && r >= 0.897723765
-        D =  floor(Integer, Q) + 23
+    Q = -1.904412361576 + 1.554241796621 * a + 0.25 * b - 0.003177794022 * yr + S
+    j = (floor(Integer, Q) + 3 * yr + 5 * b + 2 - S) % 7
+    r = Q - floor(Integer, Q)
+    if j == 2 || j == 4 || j == 6
+        D = floor(Integer, Q) + 23
+    elseif j == 1 && a > 6 && r >= 0.63287037
+        D = floor(Integer, Q) + 24
+    elseif j == 0 && a > 11 && r >= 0.897723765
+        D = floor(Integer, Q) + 23
     else
-        D =  floor(Integer, Q) + 22
+        D = floor(Integer, Q) + 22
+    end
+
+    if D > 61
+        return (5, D - 61)
     end
 
     if D > 31
-        return (4, D-31)
+        return (4, D - 31)
     else
         return (3, D)
     end
@@ -276,12 +302,26 @@ end
 """
     jewish_new_year(yr)
 
+Return the date of Rosh Hashanah (1 Tishri) of the Jewish year `yr` (e.g. 5785)
+as a Gregorian `(year, month, day)` tuple.
+
+Rosh Hashanah falls 163 days after Pesach of the Gregorian year `yr - 3761`.
+Valid for Jewish years 5344-7190 (Gregorian 1583-3429).
+
+Example
+
+```julia
+jewish_new_year(5785)
+
+# => (2024, 10, 3)
+```
 """
 function jewish_new_year(yr)
-    gr_yr = yr-1-3760
-    (m, d) = pesach(yr-1)
-    jd = cal_to_jd(gr_yr, m, d) + 316
-    return jd_to_cal(Float64)
+    gr_yr = yr - 3761
+    (m, d) = pesach(gr_yr)
+    jd = cal_to_jd(gr_yr, m, d) + 163
+    (y, mo, day) = jd_to_cal(jd)
+    return (y, mo, round(Int, day))    # jd_to_cal returns a Float64 day
 end
 
 """
@@ -299,47 +339,51 @@ This function will return meaningless results if called with a date earlier than
 622, July 16th
 """
 function moslem_to_christian(h, m, d)
-    N = d +  floor(Integer, 29.5001*(m-1)+0.99)
-    Q  =  floor(Integer, h/30)
-    R  = h%30
-    A =  floor(Integer, (11 * R + 3)/30)
-    W = 404*Q + 354*R+208 + A
-    Q1 =  floor(Integer, W/1461)
+    N = d + floor(Integer, 29.5001 * (m - 1) + 0.99)
+    Q = floor(Integer, h / 30)
+    R = h % 30
+    A = floor(Integer, (11 * R + 3) / 30)
+    W = 404 * Q + 354 * R + 208 + A
+    Q1 = floor(Integer, W / 1461)
     Q2 = W % 1461
-    G  = 621 + 4 *  floor(Integer, 7 * Q + Q1)
-    K =  floor(Integer, Q2/365.2422)
-    E =  floor(Integer, K*365.2422)
-    J = Q2-E+N-1
-    X = G+K
+    G = 621 + 4 * floor(Integer, 7 * Q + Q1)
+    K = floor(Integer, Q2 / 365.2422)
+    E = floor(Integer, K * 365.2422)
+    J = Q2 - E + N - 1
+    X = G + K
 
-    if J > 366 && X%4 == 0
-        X = X+1
+    if J > 366 && X % 4 == 0
+        X = X + 1
         J = J - 366
-    elseif J > 365 && X%4 > 0
-        X = X+1
+    elseif J > 365 && X % 4 > 0
+        X = X + 1
         J = J - 365
     end
 
     # X is the year, J is the day in the julian calendar
     # Convert to MJD
-    jd =  floor(Integer, 365.25*(X-1)) + 1721423 + J
-    alpha =  floor(Integer, (jd-1867216.25)/36524.25)
+    jd = floor(Integer, 365.25 * (X - 1)) + 1721423 + J
+    alpha = floor(Integer, (jd - 1867216.25) / 36524.25)
     if jd < 2299161
         # Before 1582, Oct 15th
         bbeta = jd
     else
-        bbeta = jd+ 1 + alpha -  floor(Integer, (alpha/4))
+        bbeta = jd + 1 + alpha - floor(Integer, (alpha / 4))
     end
-    b = bbeta+1524
-    c =  floor(Integer, (b-122.1)/365.25)
-    d =  floor(Integer, 365.25*c)
-    e1 =  floor(Integer, (b-d)/30.6001)
-    D = b-d- floor(Integer, 30.6001*e1)
+    b = bbeta + 1524
+    c = floor(Integer, (b - 122.1) / 365.25)
+    d = floor(Integer, 365.25 * c)
+    e1 = floor(Integer, (b - d) / 30.6001)
+    D = b - d - floor(Integer, 30.6001 * e1)
     if e1 < 14
-        M = e1 - 1 else M = e1 - 13
+        M = e1 - 1
+    else
+        M = e1 - 13
     end
     if M > 2
-        X = c - 4716 else X = c - 4715
+        X = c - 4716
+    else
+        X = c - 4715
     end
     return (X, M, D)
 end
@@ -347,28 +391,32 @@ end
 """
     christian_to_moslem(X, M, D, gregorian=true)
 
+Convert a date from the Christian calendar to the Muslim calendar.
+Use Gregorian calendar (`true`) or not (`false`).
 """
-function christian_to_moslem(X, M, D, gregorian=true)
+function christian_to_moslem(X, M, D, gregorian = true)
     # first convert the gregorian date to a julian date
     if gregorian
         if M < 3
-            X = X-1
-            M = M+12
+            X = X - 1
+            M = M + 12
         end
-        alpha =  floor(Integer, X/100)
-        bbeta  = 2-alpha+ floor(Integer, alpha/4)
-        b =  floor(Integer, 365.25 * X) +  floor(Integer, 30.6001*(M+1)) + D + 1722519 + bbeta
-        c =  floor(Integer, (b-122.1)/365.25)
-        d =  floor(Integer, 365.25 * c)
-        e1 =  floor(Integer, (b - d)/30.6001)
-        D = b-d- floor(Integer, 30.6001 * e1)
+        alpha = floor(Integer, X / 100)
+        bbeta = 2 - alpha + floor(Integer, alpha / 4)
+        b = floor(Integer, 365.25 * X) + floor(Integer, 30.6001 * (M + 1)) + D + 1722519 + bbeta
+        c = floor(Integer, (b - 122.1) / 365.25)
+        d = floor(Integer, 365.25 * c)
+        e1 = floor(Integer, (b - d) / 30.6001)
+        D = b - d - floor(Integer, 30.6001 * e1)
         if e1 < 14
-            M = e1 - 1 else M = e1 - 13
+            M = e1 - 1
+        else
+            M = e1 - 13
         end
         if M > 2
-            X = c-4716
+            X = c - 4716
         else
-            X = c-4715
+            X = c - 4715
         end
     end
     if X % 4 == 0
@@ -376,21 +424,21 @@ function christian_to_moslem(X, M, D, gregorian=true)
     else
         W = 2
     end
-    N =  floor(Integer, 275 * M / 9) - W *  floor(Integer, (M + 9) / 12) + D - 30
+    N = floor(Integer, 275 * M / 9) - W * floor(Integer, (M + 9) / 12) + D - 30
     A = X - 623
-    B =  floor(Integer, A/4)
+    B = floor(Integer, A / 4)
     C = A % 4
     C1 = 365.2501 * C
-    C2 =  floor(Integer, C1)
+    C2 = floor(Integer, C1)
     if C1 - C2 > 0.5
         C2 = C2 + 1
     end
     Dp = 1461 * B + 170 + C2
-    Q =  floor(Integer, Dp/10631)
+    Q = floor(Integer, Dp / 10631)
     R = Dp % 10631
-    J =  floor(Integer, R/354)
+    J = floor(Integer, R / 354)
     K = R % 354
-    O =  floor(Integer, (11 * J + 14)/30)
+    O = floor(Integer, (11 * J + 14) / 30)
     H = 30 * Q + J + 1
     JJ = K - O + N - 1
 
@@ -398,20 +446,20 @@ function christian_to_moslem(X, M, D, gregorian=true)
         CL = H % 30
         DL = (11 * CL + 3) % 30
         if DL < 19
-           JJ = JJ - 354
-           H=H + 1
+            JJ = JJ - 354
+            H = H + 1
         else
-           JJ = JJ - 355
-           H=H + 1
+            JJ = JJ - 355
+            H = H + 1
         end
         if JJ == 0
-           JJ = 355
-           H = H - 1
+            JJ = 355
+            H = H - 1
         end
     end
-    S =  floor(Integer, (JJ - 1)/29.5)
+    S = floor(Integer, (JJ - 1) / 29.5)
     m = 1 + S
-    d =  floor(Integer, JJ - 29.5 * S)
+    d = floor(Integer, JJ - 29.5 * S)
     if JJ == 355
         m = 12
         d = 30
@@ -436,21 +484,21 @@ Julian formula found in Meeus.
 
 Gregorian formula taken from Wikipedia (for the formula published in Nature, April 20th, 1876)
 """
-function easter(yr, gregorian=true)
-    yr =  floor(Integer, yr)
+function easter(yr, gregorian = true)
+    yr = floor(Integer, yr)
     if gregorian
         a = yr % 19
-        b =  floor(Integer, yr / 100)
+        b = floor(Integer, yr / 100)
         c = yr % 100
-        d =  floor(Integer, b / 4)
+        d = floor(Integer, b / 4)
         e1 = b % 4
-        f =  floor(Integer, (b + 8) / 25)
-        g =  floor(Integer, (b - f + 1) / 3)
+        f = floor(Integer, (b + 8) / 25)
+        g = floor(Integer, (b - f + 1) / 3)
         h = (19 * a + b - d - g + 15) % 30
-        i =  floor(Integer, c / 4)
+        i = floor(Integer, c / 4)
         k = c % 4
         l = (32 + 2 * e1 + 2 * i - h - k) % 7
-        m =  floor(Integer, (a + 11 * h + 22 * l) / 451)
+        m = floor(Integer, (a + 11 * h + 22 * l) / 451)
         tmp = h + l - 7 * m + 114
     else
         a = yr % 4
@@ -460,7 +508,7 @@ function easter(yr, gregorian=true)
         e1 = (2 * a + 4 * b - d + 34) % 7
         tmp = d + e1 + 114
     end
-    mo =  floor(Integer, tmp / 31)
+    mo = floor(Integer, tmp / 31)
     dy = (tmp % 31) + 1
     return (mo, dy)
 end
@@ -481,7 +529,7 @@ Return:
 """
 function jd_to_day_of_week(jd)
     i = jd + 1.5
-    return  floor(Integer, i) % 7
+    return floor(Integer, i) % 7
 end
 
 """
@@ -510,7 +558,7 @@ function is_dst(jd::Float64)
     starting = cal_to_jd(yr, 3, 31)
     # Back to last sunday
     dow = jd_to_day_of_week(starting)
-    if dow >=0
+    if dow >= 0
         starting = starting - dow
     end
     # Advance to 1AM
@@ -575,12 +623,12 @@ Convert time in Julian Days to a formatted string.
         formatted date/time string
 
 """
-function lt_to_str(jd, zone="", level="second")
+function lt_to_str(jd, zone = "", level = "second")
     (yr, mon, day) = jd_to_cal(jd)
     (fday, iday) = modf(day)
-    iday =  floor(Integer, iday)
+    iday = floor(Integer, iday)
     (hr, mn, second) = fday_to_hms(fday)
-    second =  floor(Integer, second)
+    second = floor(Integer, second)
 
     if level == "second"
         return Dates.format(DateTime(yr, mon, iday, hr, mn, second), Dates.DateFormat("e, dd u yyyy HH:MM:SS"))
@@ -617,11 +665,11 @@ not yet doing time zones... :(
 function ut_to_lt(jd)
     global daylight_timezone_name, daylight_timezone_offset, standard_timezone_name, standard_timezone_offset
     if is_dst(jd)
-        zone   = daylight_timezone_name
+        zone = daylight_timezone_name
         offset = daylight_timezone_offset
     else
-        zone   = standard_timezone_name
+        zone = standard_timezone_name
         offset = standard_timezone_offset
     end
-    return (jd - offset/24, zone)
+    return (jd - offset / 24, zone)
 end

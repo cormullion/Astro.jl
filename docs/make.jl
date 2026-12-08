@@ -21,10 +21,12 @@ makedocs(
         size_threshold = nothing,
         prettyurls = get(ENV, "CI", nothing) == "true",
         assets = ["assets/astro-docs.css"],
-        collapselevel = 1,
+        collapselevel = 2,
     ),
     pages = [
         "Introduction" => "index.md",
+        "Sun and Moon" => "basicsunmoon.md",
+        "Index"        => "functionindex.md"
     ],
 )
 

@@ -16,10 +16,20 @@ export
     set_longitude,
     set_obliquity
 
+"""
+    set_latitude(long)
+
+Set the observer's latitude. Radians, North of equator.
+"""
 function set_latitude(lat)
      global latitude = lat
 end
 
+"""
+    set_longitude(long)
+
+Set the observer's longitude. Radians, positive east of Greenwich.
+"""
 function set_longitude(long)
      global longitude = long
 end
@@ -325,8 +335,9 @@ function polynomial(coefficients, x)
 end
 
 """
+    @polynomial_horner(x, p1, p2, p3)
 
-Alternatively use this from Julia:
+Instead of `polynomial(coefficients, x)`, you can use this from Julia:
 
 Example
 

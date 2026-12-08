@@ -90,13 +90,13 @@ using Test, Astro
         d   = 0.0025          # AU, close enough for a large parallax
 
         # On the meridian (hour angle 0) there is no shift in RA.
-        ra0 = mod2pi(gst - L)
+        ra0 = mod2pi(gst + L)
         ra, dec = geocentric_to_topocentric(deg2rad(50.0), 0, L, ra0, dec0, d, jd)
         @test angdist(ra, ra0) < 1e-10
         @test dec < dec0                      # parallax lowers the declination here
 
         # West of the meridian (hour angle +90°) the object shifts west: RA decreases.
-        ra0 = mod2pi(gst - L - pi/2)
+        ra0 = mod2pi(gst + L - pi/2)
         ra, dec = geocentric_to_topocentric(deg2rad(50.0), 0, L, ra0, dec0, d, jd)
         @test rem2pi(ra - ra0, RoundNearest) < 0
 
