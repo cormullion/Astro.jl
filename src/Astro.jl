@@ -23,9 +23,4 @@ include("sidereal.jl")
 include("sun.jl")
 include("vsop87d.jl")
 
-# set default location to Royal Greenwich Observatory, London
-# 51.477°N 0.0147°W
-set_latitude(deg2rad(51.477))
-set_longitude(deg2rad(-0.0147))
-currentobliquity = 23.5
 end

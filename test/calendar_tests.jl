@@ -1,4 +1,4 @@
-using Test, Astro
+using Test, Astro, Dates
 
 @testset "calendar" begin
 
@@ -42,6 +42,10 @@ using Test, Astro
         for (y, m, d, jd) in julian
             @test cal_to_jd(y, m, d, false) ≈ jd atol = 1.0e-6
         end
+
+        @test cal_to_jd(DateTime(2000, 1, 1)) == 2451544.5
+        @test cal_to_jd(DateTime(2026, 12, 9, 13, 17, 30, 500)) ≈ 2461384.0538252313 atol=1e-9
+        @test cal_to_jd(DateTime(2026, 12, 9, 13, 17)) ≈ Dates.datetime2julian(DateTime(2026, 12, 9, 13, 17)) atol=1e-9
     end
 
     @testset "jd_to_cal round trips" begin

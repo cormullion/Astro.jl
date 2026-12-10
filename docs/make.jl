@@ -26,6 +26,9 @@ makedocs(
     pages = [
         "Introduction" => "index.md",
         "Sun and Moon" => "basicsunmoon.md",
+        "Coordinates"  => "coordinates.md",
+        "Time"         => "time.md",
+        "Pitfalls"     => "pitfalls.md",
         "Index"        => "functionindex.md"
     ],
 )

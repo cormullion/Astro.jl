@@ -40,4 +40,4 @@ global km_per_au = 149597870
 global standard_rst_altitude = -0.00989078087105 # -0.5667 degrees
 global sun_rst_altitude      = -0.0145438286569       # -0.8333 degrees
 
-global currentobliquity = 23.5
+global currentobliquity = deg2rad(23.5)

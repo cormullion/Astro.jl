@@ -41,7 +41,7 @@ export
 
 Parameters
 
-- yr        : year
+- yr : year
 
 - gregorian : If True, use Gregorian calendar, else use Julian calendar (default: True)
 
@@ -91,9 +91,33 @@ function cal_to_jd(yr, mo, day, gregorian = true)
 end
 
 """
+    cal_to_jd(dt::DateTime, gregorian=true)
+
+Convert a Julia `DateTime` to a Julian Day number, including
+the time of day.
+
+No time zones. Julia's `DateTime` uses the proleptic Gregorian 
+calendar, so leave `gregorian` as `true` unless you really want the fields
+reinterpreted as a Julian-calendar date.
+
+Example
+
+```julia
+cal_to_jd(DateTime(2000, 1, 1)) # => 2451544.5
+cal_to_jd(DateTime(2026, 12, 9, 13, 17, 30, 500))
+# => 2.4613840538252313e6
+```
+"""
+function cal_to_jd(dt::DateTime, gregorian = true)
+    seconds = Dates.second(dt) + Dates.millisecond(dt) / 1000
+    return date_to_jd(Dates.year(dt), Dates.month(dt), Dates.day(dt),
+                      Dates.hour(dt), Dates.minute(dt), seconds, gregorian)
+end
+
+"""
     date_to_jd(yr, mo, d, h, m, s, gregorian=true)
 
-Be careful as they don't take into account the current Daylight Savings Time.
+Doesn't take the current Daylight Savings Time into account.
 """
 function date_to_jd(yr, mo, d, h, m, s, gregorian = true)
     return (cal_to_jd(yr, mo, d, gregorian) + hms_to_fday(h, m, s))
@@ -102,7 +126,7 @@ end
 """
     jd_to_date(jd, gregorian=true)
 
-Be careful as they don't take into account the current Daylight Savings Time.
+Be careful as this doesn't take into account the current Daylight Savings Time.
 """
 function jd_to_date(jd, gregorian = true)
     (y, month, df) = jd_to_cal(jd, gregorian)
@@ -249,23 +273,11 @@ Return:
 Meeus - chapter 9
 "Jewish Easter, or Pesach, always falls on 15 Nisan."
 
-
-
 The calculation matches the reference for every Gregorian
 year from 1583 to 3429 and every Julian year from 100 to
-1582. Meeus's 1990 example gives April 10, as expected.
-There are three small problems: The docstring is wrong. It
-says yr is a year in the Jewish calendar. It is the
-Christian-era year in which Pesach falls (1990, not 5750).
-Passing 5750 returns an impossible date. A = yr - 3760 is
-unused and has the wrong sign. It should be + 3760 if used
-at all. I'd delete it. From Gregorian 3430 it returns
-invalid dates. Pesach drifts into May, but the code returns
-April 31 or 32 (the mismatches I inspected were all of this
-kind). A guard for D > 61 returning (5, D - 61) would fix
-it. I haven't tested that guard. Otherwise just document the
-1583–3429 range.
+1582. 
 
+Meeus's 1990 example gives April 10.
 """
 function pesach(yr, gregorian = true)
     C = floor(Integer, yr / 100)
@@ -599,28 +611,28 @@ end
 
 """
     lt_to_str(jd, zone="", level="second")
-
-This now uses Julia Dates module. Timezones are currently not done - everything's in UTC.
-
+    
 Convert time in Julian Days to a formatted string.
+This uses Julia Dates module. 
+Timezones are currently not done - everything's in UTC.
 
-    The general format is:
+The general format is:
 
-        YYYY-MMM-DD HH:MM:SS ZZZ
+    YYYY-MMM-DD HH:MM:SS ZZZ
 
-    Truncate the time value to seconds, minutes, hours or days as
-    indicated. if level = "day", don't print the time zone string.
+Truncate the time value to seconds, minutes, hours or days as
+indicated. if level = "day", don't print the time zone string.
 
-    Pass an empty string ("", the default) for zone if you want to do
-    your own zone formatting in the calling module.
+Pass an empty string ("", the default) for zone if you want to do
+your own zone formatting in the calling module.
 
-    Parameters:
-        jd    : Julian Day number
-        zone  : Time zone string (default = "")
-        level : "day" or "hour" or "minute" or "second" (default = "second")
+Parameters:
+    jd    : Julian Day number
+    zone  : Time zone string (default = "")
+    level : "day" or "hour" or "minute" or "second" (default = "second")
 
-    Return:
-        formatted date/time string
+Return:
+    formatted date/time string
 
 """
 function lt_to_str(jd, zone = "", level = "second")

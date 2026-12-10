@@ -167,7 +167,7 @@ arcsec(x) = rad2deg(x) * 3600
     end
 
     @testset "rise / transit / set, low accuracy (Meeus example 15.a)" begin
-        saved_lat, saved_long = Astro.latitude, Astro.longitude
+        saved_lat, saved_long = get_latitude(), get_longitude()
         try
             # Venus at Boston, 1988 March 20: rise 0.51766, transit 0.81980, set 0.12113 (UT days)
             set_longitude(deg2rad(-71.0833))    # positive east

@@ -1,4 +1,5 @@
 export
+    local_hour_angle,
     apparent_sidereal_time_greenwich,
     mean_sidereal_time_greenwich
 
@@ -51,8 +52,6 @@ function apparent_sidereal_time_greenwich(jd)
     # we neglect the difference here
     return mod2pi(mean_sidereal_time_greenwich(jd) + nut_in_ra(jd))
 end
-
-
 
 """
     local_hour_angle(ra, gst)

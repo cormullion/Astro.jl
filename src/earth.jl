@@ -15,7 +15,6 @@ Returns:
     distance in km
 """
 function geodesic_distance(L1, B1, L2, B2)
-
     if isapprox(L1, L2) && isapprox(B1, B2)
         return 0
     end 

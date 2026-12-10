@@ -19,22 +19,25 @@ Parameters:
     rise/set: boolean flag to calculate Rise (true) or Set (false)
 
 Returns:
-    reither a (rise, transit, set) tuple or one of those symbols :circumpolar
-    :never_rises    
+    either:
+        (rise, transit, set) tuple or 
+        :circumpolar or
+        :never_rises  
 
 This is the low accuracy part of Meeus' method from chapter 15.
 
-The high accuracy interpolation routine is still to be done.
+TODO The high accuracy interpolation routine is still to be written.
 """
 function object_rts_low(jd, ra, decl, h0)
-    global seconds_per_day, latitude, longitude
+    global seconds_per_day
+    latitude = get_latitude()
+    longitude = get_longitude()
     THETA0 = mean_sidereal_time_greenwich(jd)
     deltaT_days = deltaT_seconds(jd) / seconds_per_day
     cosH0 = (sin(h0) - sin(latitude) * sin(decl)) / (cos(latitude) * cos(decl))
 
     # TODO object_rts_low: return some indicator when the
     # object is circumpolar or always below the horizon.
-
 
     cosH0 < -1.0 && return :circumpolar
     cosH0 >  1.0 && return :never_rises
@@ -50,3 +53,4 @@ function object_rts_low(jd, ra, decl, h0)
     m2 = mod(m0 + (H0 / 2pi),1)
     return(m1, m0, m2)
 end
+

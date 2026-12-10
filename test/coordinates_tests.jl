@@ -23,16 +23,13 @@ using Test, Astro
     end
 
     @testset "equ_to_horiz" begin
-        saved = Astro.latitude
+        saved = get_latitude()
         try
-            # Azimuth here is measured from NORTH through east (0..2π); the
-            # existing Duffett-Smith test (283°16') only passes with that
-            # convention, so the docstring ("westward from the south") is wrong.
             set_latitude(deg2rad(52))
-
+            
             # Meridian transit: altitude = 90° - |φ - δ|, due south
             az, alt = equ_to_horiz(0.0, deg2rad(20))
-            @test rad2deg(alt) ≈ 90 - (52 - 20) atol=1e-9
+            @test rad2deg(alt) ≈ 90.0 - (52 - 20) atol=1e-9
             @test angdist(az, pi) < 1e-9
 
             # Equator, dec 0: rises due east, sets due west

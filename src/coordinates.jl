@@ -19,7 +19,7 @@ Parameters
 
 Returns
 
-- Right ascension in radians (2 pi is 24 hours)
+- Right ascension in radians (2π is 24 hours)
 - Declination in radians
 """
 function ecl_to_equ(long, lat, obliquity)
@@ -54,19 +54,28 @@ Returns:
     altitude in radians
 """
 function equ_to_horiz(H, decl)
-    global latitude
+    latitude = get_latitude()
     cosH = cos(H)
     sinLat = sin(latitude)
     cosLat = cos(latitude)
     alt = asin((sinLat * sin(decl)) + (cosLat * cos(decl) * cosH))
 
-    # atan(y,x)... not the other way round
+    # atan(y,x)... not the other way round!
     azi = atan((-1 * cos(decl)) * cosLat * sin(H), sin(decl) - (sinLat * sin(alt)))
 
     # Duffett-Smith says if azi positive, true azimuth is (360 - azi)
     if sin(H) > 0
         azi = mod2pi(azi)
     end
+
+    #  if H is exactly 0.0 the result can be `−π` instead
+    #of `π` (a signed-zero effect in the underlying `atan`)
+    # we want `[0, 2π)`...
+
+    if isapprox(H, 0.0, atol=1e-6)
+        azi = mod2pi(azi)
+    end 
+
     return (azi, alt)
 end
 

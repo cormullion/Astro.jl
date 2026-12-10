@@ -14,15 +14,29 @@ export
     quadratic_roots,
     set_latitude,
     set_longitude,
-    set_obliquity
+    set_obliquity,
+    get_latitude,
+    get_longitude,
+    get_obliquity
+
+# These are not exported
+
+# set default location to Royal Greenwich Observatory, 
+# London 51.477°N 0.0147°W
+
+observer_latitude = deg2rad(51.477)
+observer_longitude = deg2rad(-0.0147)
+
+# set default obliquity
+current_obliquity = deg2rad(23.5)
 
 """
-    set_latitude(long)
+    set_latitude(at)
 
 Set the observer's latitude. Radians, North of equator.
 """
 function set_latitude(lat)
-     global latitude = lat
+    Astro.observer_latitude = lat
 end
 
 """
@@ -31,11 +45,27 @@ end
 Set the observer's longitude. Radians, positive east of Greenwich.
 """
 function set_longitude(long)
-     global longitude = long
+    Astro.observer_longitude = long
 end
 
 function set_obliquity(ob)
-     global currentobliquity = ob
+    Astro.currentobliquity = ob
+end
+
+# set_longitude(observer_longitude)
+# set_latitude(observer_latitude)
+# set_obliquity(deg2rad(23.5))
+
+function get_latitude() 
+    return Astro.observer_latitude
+end
+
+function get_longitude()
+    return Astro.observer_longitude
+end
+
+function get_obliquity()
+     return Astro.currentobliquity
 end
 
 # Meeus chapter 4, quadratic curve fitting:
