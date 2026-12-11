@@ -103,3 +103,50 @@ function geocentric_pluto(jd)
     z = r * (sin(l) * cos(b) * 0.397777156 + sin(b) * 0.917482062)
     return (x, y, z)
 end
+
+# Find heliocentric ecliptic (J2000) position from `heliocentric_pluto`
+# Precess it to the mean ecliptic of date (Meeus, Astronomical Algorithms, 21.5-21.7).
+# Subtract the Earth's VSOP87D position, iterate for light-time, add nutation.
+
+"""
+    precess_ecliptic_j2000(jd, l, b)
+
+radians in, radians out
+"""
+function precess_ecliptic_j2000(jd, l, b)
+    T = jd_to_jcent(jd)
+    eta = deg2rad((47.0029 * T - 0.03302 * T^2 + 0.00006 * T^3) / 3600)
+    Pi = deg2rad(174.876384 - 869.8089 * T / 3600 + 0.03536 * T^2 / 3600)
+    p = deg2rad((5029.0966 * T + 1.11113 * T^2 - 0.000006 * T^3) / 3600)
+    A = cos(eta) * cos(b) * sin(Pi - l) - sin(eta) * sin(b)
+    B = cos(b) * cos(Pi - l)
+    C = cos(eta) * sin(b) + sin(eta) * cos(b) * sin(Pi - l)
+    return (mod2pi(p + Pi - atan(A, B)), asin(C))
+end
+
+"""
+    apparent_pluto(jd, dpsi, eps; delta = days_per_second)
+
+Find apparent position of Pluto.
+"""
+function apparent_pluto(jd, dpsi, eps; delta = days_per_second)
+    tau = 0.0
+    # light-time, days
+    l = b = 0.0
+    for _ in 1:30
+        t = jd - tau
+        L0, B0, R0 = vsop87d_dimension(t, "Earth")
+        # degrees, degrees, AU (J2000 ecliptic)
+        lp, bp, rp = heliocentric_pluto(t) 
+        lp, bp = precess_ecliptic_j2000(jd, deg2rad(lp), deg2rad(bp))
+        x = rp * cos(bp) * cos(lp) - R0 * cos(B0) * cos(L0)
+        y = rp * cos(bp) * sin(lp) - R0 * cos(B0) * sin(L0)
+        z = rp * sin(bp) - R0 * sin(B0)
+        l = atan(y, x)
+        b = atan(z, hypot(x, y))
+        tau_new = 0.0057755183 * sqrt(x^2 + y^2 + z^2)
+        abs(tau_new - tau) < delta && break
+        tau = tau_new
+    end
+    return ecl_to_equ(mod2pi(l + dpsi), b, eps)
+end

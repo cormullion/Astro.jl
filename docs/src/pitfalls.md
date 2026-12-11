@@ -1,13 +1,13 @@
 # Pitfalls
 
-Working with astronomy software can be challenging, and
-working with Astro.jl isn't going to be entirely straightforward.
-Here are a few tips that can be offered to save you a bit
-of grief later.
+Working with any astronomy software can be challenging, and
+so working with Astro.jl isn't going to be entirely
+straightforward. Here are a few tips that can be offered to
+save you a bit of grief later.
 
 **Longitude sign** Positive values for longitude are
-measured east of the Greenwich meridian. So entering
-`+21.8954` for Reykjavik places you in Siberia! Using the
+measured east of the Greenwich meridian. So don't enter
+`21.8954` for Reykjavik because this places you in Siberia! Using the
 wrong sign in the hour-angle formula shifts every result by
 twice the longitude (about 39 minutes of time for
 Amsterdam).

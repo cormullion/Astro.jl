@@ -28,6 +28,7 @@ makedocs(
         "Sun and Moon" => "basicsunmoon.md",
         "Coordinates"  => "coordinates.md",
         "Time"         => "time.md",
+        "Planets"      => "planets.md",
         "Pitfalls"     => "pitfalls.md",
         "Index"        => "functionindex.md"
     ],

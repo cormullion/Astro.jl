@@ -1,46 +1,47 @@
 # Coordinates
 
 The algorithms in this package come from Jean Meeus,
-*Astronomical Algorithms* (2nd ed., 1998). You should refer
+*Astronomical Algorithms* (2nd edition 1998). You should refer
 to this for all details about what is going on in the code.
 
 ## Conventions
 
 Angles
 
-**Radians**, everywhere, unless a function name or argument says otherwise (`d_to_dms`, `dms_to_d` and `hangle_to_dec_deg` work in degrees).
+Angles are in radians, everywhere, unless a function name or argument says otherwise (`d_to_dms`, `dms_to_d` and `hangle_to_dec_deg` work in degrees).
 
 Right ascension
 
-- Radians in `[0, 2π)`; 2π is 24 hours.
+- radians in `[0, 2π)`; 2π is 24 hours.
 
 Observer's longitude
 
-- Positive east of Greenwich, negative west. Nice is `+7.27°`, London is `−0.1278°`.
+- positive east of Greenwich, negative west. Nice is `+7.27°`, London is `−0.1278°`.
 
 Observer's latitude
 
-- Positive north, negative south.
+- positive north, negative south
 
 Azimuth
 
-- Measured **from north, clockwise through east**: 0 = N, π/2 = E, π = S, 3π/2 = W. (Meeus defines azimuth from the south, westward. Astro.jl measures azimuth from the north, so a Meeus azimuth `A` becomes `A + 180°`.)
+- measured from north, clockwise through east: 0 = N, π/2 = E, π = S, 3π/2 = W. (Actually Meeus defines azimuth from the south, westward. Astro.jl measures azimuth from the north, so a Meeus azimuth `A` becomes `A + 180°`.)
 
 Hour angle `H`
 
-- Measured **westward from the meridian**: zero at transit, positive after transit.
+- measured **westward from the meridian**: zero at transit, positive after transit.
 
 Distances 
 
 - Astronomical units (AU) for planets and the Sun, kilometres for the Moon and for `geodesic_distance`.
 
-### The observer's location
+### Observer's location
 
 Functions such as `equ_to_horiz`, `local_hour_angle` and
 `object_rts_low` refer to the observer's location, which is set using `set_latitude` and `set_longitude` and obtained using `get_latitude` and `get_longitude`.
-Radians not degrees!
 
-The default location is the Royal Greenwich Observatory (51.477°N, 0.0147°W) in London, UK.
+Always in radians, not degrees.
+
+The default location (if you don't set one), is the Royal Greenwich Observatory (51.477°N, 0.0147°W) in London, UK.
 
 `geocentric_to_topocentric` expects the observer's latitude, altitude, and longitude as arguments.
 
@@ -140,7 +141,7 @@ The correction is large for the Moon (up to about 1°), small for planets, and n
 | `d` | distance of the body, **AU** (Moon: `dist_km / km_per_au`) |
 | `jd` | Julian Day in **UT** (used for the sidereal time) |
 
-Returns topocentric right ascension and declination in radians. YOu should suply the location, this function does not use the global observer location values.
+This function returns topocentric right ascension and declination in radians. YOu should suply the location, this function does not use the global observer location values.
 
 ```julia
 # Meeus example 40.a: Mars from Palomar, 2003 Aug 28, 03:17 UT
@@ -159,9 +160,9 @@ rad2deg(dec)         # => -15.7750  (−15° 46′ 30″)
 
 ## Observer and the Earth's shape
 
-### `set_latitude(lat)` and `set_longitude(long)`
+`set_latitude(lat)` and `set_longitude(long)`
 
-Set the observer's position (`src/utils.jl`).
+Set the observer's position.
 
 - `set_latitude(lat)`: radians, positive north.
 - `set_longitude(long)`: radians, positive east of Greenwich.
@@ -186,25 +187,24 @@ rad2deg(phi1)   # => 33.1796
 rs, rc          # => (0.546861, 0.836339)
 ```
 
-The flattening and equatorial radius come from `earth_flattening` and the fixed value 6378140 m. `geocentric_to_topocentric` calls this function internally.
+The flattening and equatorial radius come from `earth_flattening` and the fixed value 6378140m. 
 
 `geodesic_distance(L1, B1, L2, B2)` → kilometres
 
-Distance between two points on the Earth's surface, accurate to roughly 50 m.
+Distance between two points on the Earth's surface, accurate to roughly 50m.
 
 - `L1, B1`: longitude and latitude of point 1, radians.
 - `L2, B2`: longitude and latitude of point 2, radians.
 
 Only the *difference* in longitude matters.
 
-### `local_hour_angle(ra, gst)` → radians
+`local_hour_angle(ra, gst)` → radians
 
 ```julia
 H = Astro.local_hour_angle(ra, apparent_sidereal_time_greenwich(jd_ut))
 ```
 
-Returns `gst + get_longitude() − ra`.
-This is the local sidereal time minus the right ascension, or:
+returns `gst + get_longitude() − ra`. This is the local sidereal time minus the right ascension, or:
 
 ```julia
 H = apparent_sidereal_time_greenwich(jd_ut) + longitude_radians - ra
@@ -212,10 +212,8 @@ H = apparent_sidereal_time_greenwich(jd_ut) + longitude_radians - ra
 
 ## Obliquity and nutation
 
-These supply the numbers that the coordinate conversions need. They are in
-`src/nutation.jl` and all take a Julian Day in dynamical time. All return
-radians.
-w
+These supply the numbers that the coordinate conversions need. They accept a Julian Day in dynamical time and return radians.
+
 | Function | Returns | Notes |
 |---|---|---|
 | `obliquity(jd)` | mean obliquity of the ecliptic | Low precision [Meeus-1998: 22.2]. About 1″ over 2000 years. |
@@ -230,7 +228,7 @@ eps  = true_obliquity(jd_tt)
 dpsi = nut_in_lon(jd_tt)
 ```
 
-Always pass an explicit obliquity (usually `true_obliquity(jd)`) to `ecl_to_equ` and
+Pass an explicit obliquity (usually `true_obliquity(jd)`) to `ecl_to_equ` and
 `equ_to_ecl`.
 
 ## Ephemeris frames: from orbital models to the sky
@@ -244,8 +242,7 @@ Rotate VSOP87 ecliptic coordinates to the FK5 reference frame
 
 `vsop87d_dimension(jd, planet)` → `(L, B, R)`
 
-Heliocentric ecliptic longitude, latitude (radians) and radius (AU) of a planet,
-for the mean equinox and ecliptic of date. `jd` is dynamical time.
+Heliocentric ecliptic longitude, latitude (radians) and radius (AU) of a planet, for the mean equinox and ecliptic of date. `jd` is dynamical time.
 Valid planet names are `"Mercury"`, `"Venus"`, `"Earth"`, `"Mars"`,
 `"Jupiter"`, `"Saturn"`, `"Uranus"` and `"Neptune"`.
 
@@ -265,19 +262,17 @@ light-time, FK5, nutation and aberration.
 Raises an error if the light-time iteration does not converge in 30 steps.
 
 ```julia
-ra, dec = geocentric_planet(jd_tt, "Mars",
- nut_in_lon(jd_tt), true_obliquity(jd_tt), days_per_second)
+ra, dec = geocentric_planet(jd_tt, "Mars", nut_in_lon(jd_tt), true_obliquity(jd_tt), days_per_second)
 ```
 
 `sun_dimension3(jd)` → `(L, B, R)`
 
-Geocentric ecliptic longitude, latitude (radians) and distance (AU) of the Sun,
-computed as the Earth's heliocentric position reversed. `jd` is
+Geocentric ecliptic longitude, latitude (radians) and distance (AU) of the Sun, computed as the Earth's heliocentric position reversed. `jd` is
 dynamical time. To get apparent coordinates:
 
 ```julia
 L, B, R = sun_dimension3(jd)
-L += nut_in_lon(jd) + aberration_low(R)     # nutation and aberration
+L += nut_in_lon(jd) + aberration_low(R)
 L, B = vsop_to_fk5(jd, L, B)
 ra, dec = ecl_to_equ(L, B, true_obliquity(jd))
 ```
@@ -307,11 +302,9 @@ Exported. `jd` is dynamical time. Add `nut_in_lon(jd)` to the longitude and
 use `ecl_to_equ` as for the Sun. Divide the distance by `km_per_au` before
 passing it to `geocentric_to_topocentric`.
 
-
-
 ### Constants
 
-Useful constants include: 
+Constants include: 
 
 - `km_per_au` (149 597 870),
 - `earth_equ_radius` (6378.14 km), 
@@ -331,21 +324,20 @@ is outside the range. Use `interpolate_angle3` for angles in radians that may
 cross 0 or 2π (for example right ascensions of 359°, 0°, 1°). It handles the
 wrap-around via `diff_angle`.
 
-### `quadratic_interpolation(x_list, y_list)` and `quadratic_roots(a, b, c)`
+`quadratic_interpolation(x_list, y_list)` and `quadratic_roots(a, b, c)`
 
 `quadratic_interpolation` finds the least-squares quadratic `a x² + b x + c`
 through a list of points and returns `(a, b, c)`. `quadratic_roots` returns the two real roots, or
 `(false, false)` when there are none.
 
-### `polynomial(coefficients, x)` and `@polynomial_horner(x, c0, c1, ...)`
+`polynomial(coefficients, x)` and `@polynomial_horner(x, c0, c1, ...)`
 
-Evaluate `c0 + c1·x + c2·x² + …`. `polynomial` takes the coefficients as a
+Evaluate `c0 + c1·x + c2·x² + ...`. `polynomial` takes the coefficients as a
 collection (constant term first). The macro `@polynomial_horner` expands at
-compile time to Horner form, and takes `x` **first**, the opposite order to
+compile time to Horner form, and takes `x` first, the opposite order to
 `polynomial`.
 
 ```julia
 polynomial((1.1, 2.2, 3.3, 4.4), t)
-@polynomial_horner(t, 1.1, 2.2, 3.3, 4.4)       # same value
+@polynomial_horner(t, 1.1, 2.2, 3.3, 4.4)
 ```
-
